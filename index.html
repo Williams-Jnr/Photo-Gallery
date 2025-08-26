@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASape Gallery</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+    <section class="section1">
+        <header class="header">
+        <a href="#gallery" class="gallery">My Gallery</a>
+    </header>
+        <div id="header-h1">
+            <i class="fa-solid fa-image"></i>
+                    <h1 class="header-h1">ASape Gallery</h1>
+        </div>
+        <p class="paragraph-quotes">"Framing the world, one shot at a time."</p>
+    </section>
+
+    <section>
+       <div class="medium">
+                    <div class="medium-text-box">
+                        <h1 class="medium-primary">Discover beauty in every frame.</h1>
+                        <p class="medium-description">Inspire and be inspired through visuals</p>
+                    
+                   </div>
+                    <img class="medium-img" src="human img.webp" alt="">
+                </div>
+    </section>
+    <br>
+    <br>
+    <br>
+<section class="upload">
+    <label for="fileInput" class="custom-upload-button">Upload Photos</label>
+<input type="file" id="fileInput" multiple accept="image/*, video/*" hidden>
+
+  <button onclick="uploadFile()" id="uploadBtn">Upload</button>
+  <button id="resetBtn">Clear Gallery</button>
+</section>
+
+<section id="gallery"></section>
+
+<div class="lightbox" id="lightbox">
+    <div class="lightbox-content" id="lightboxContent"></div>
+  </div>
+
+<script>
+    const fileInput = document.getElementById("fileInput");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const gallery = document.getElementById("gallery");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxContent = document.getElementById("lightboxContent");
+
+    // media on page load
+    document.addEventListener("DOMContentLoaded", () => {
+      const savedMedia = JSON.parse(localStorage.getItem("mediaGallery")) || [];
+      savedMedia.forEach(item => addMediaToGallery(item.src, item.type, false));
+    });
+
+    // Open File Selector
+    uploadBtn.addEventListener("click", () => fileInput.click());
+
+    // upload
+    fileInput.addEventListener("change", () => {
+      const files = fileInput.files;
+      const savedMedia = JSON.parse(localStorage.getItem("mediaGallery")) || [];
+
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const src = e.target.result;
+          const type = file.type.startsWith("image") ? "image" : "video";
+          addMediaToGallery(src, type, true);
+
+          savedMedia.push({ src, type });
+          localStorage.setItem("mediaGallery", JSON.stringify(savedMedia));
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Add to Gallery
+    function addMediaToGallery(src, type, scroll) {
+      let element;
+      if (type === "image") {
+        element = document.createElement("img");
+        element.src = src;
+      } else {
+        element = document.createElement("video");
+        element.src = src;
+        element.controls = true;
+      }
+      gallery.appendChild(element);
+      if (scroll) window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    // Lightbox click view
+    gallery.addEventListener("click", e => {
+      if (e.target.tagName === "IMG" || e.target.tagName === "VIDEO") {
+        lightbox.classList.add("active");
+
+        if (e.target.tagName === "IMG") {
+          lightboxContent.innerHTML = `<img src="${e.target.src}" alt="Expanded Image">`;
+        } else {
+          lightboxContent.innerHTML = `<video src="${e.target.src}" controls autoplay></video>`;
+        }
+      }
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.classList.remove("active");
+      lightboxContent.innerHTML = "";
+    });
+
+    // Reset button
+const resetBtn = document.getElementById("resetBtn");
+
+function resetGallery() {
+  if (!confirm("Clear all media from this device? This cannot be undone.")) return;
+
+  gallery.querySelectorAll("video").forEach(v => {
+    try { v.pause(); v.removeAttribute("src"); v.load(); } catch (_) {}
+  });
+
+  const lbVideo = lightboxContent.querySelector("video");
+  if (lbVideo) {
+    try { lbVideo.pause(); lbVideo.removeAttribute("src"); lbVideo.load(); } catch (_) {}
+  }
+
+  lightbox.classList.remove("active");
+  lightboxContent.innerHTML = "";
+  gallery.innerHTML = "";
+
+  localStorage.removeItem("mediaGallery");
+
+  // Reset file input
+  fileInput.value = "";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+resetBtn.addEventListener("click", resetGallery);
+
+</script>
+
+</body>
+</html>
